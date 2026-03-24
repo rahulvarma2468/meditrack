@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Patient Card</title>
+  <meta name="description" content="Patient medical record card — MediTrack">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { background:var(--bg); }
+
+    /* Top banner */
+    .top-bar {
+      background:linear-gradient(135deg,var(--teal-dark),var(--teal),var(--emerald));
+      padding:16px 24px; display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:8px;
+    }
+    .top-bar .logo { display:flex; align-items:center; gap:10px; color:#fff; font-size:1.1rem; font-weight:800; }
+    .top-bar .logo span { font-size:22px; }
+    .scan-notice {
+      background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3);
+      border-radius:var(--rf); padding:5px 14px;
+      font-size:.78rem; font-weight:600; color:#fff;
+    }
+
+    .main { max-width:720px; margin:0 auto; padding:28px 18px 60px; }
+
+    /* ID Card section */
+    .id-card {
+      background:linear-gradient(135deg,rgba(20,184,166,.13),rgba(16,185,129,.08),rgba(56,189,248,.06));
+      border:1px solid var(--border-accent);
+      border-radius:var(--rxl); overflow:hidden;
+      box-shadow:var(--glow),var(--shadow);
+      margin-bottom:28px; position:relative;
+    }
+    .id-card::after {
+      content:''; position:absolute; top:-60px; right:-60px;
+      width:220px; height:220px; border-radius:50%;
+      background:radial-gradient(circle,rgba(20,184,166,.1),transparent 70%);
+      pointer-events:none;
+    }
+    .id-header {
+      padding:24px 24px 0;
+      display:flex; align-items:flex-start; gap:18px; flex-wrap:wrap;
+    }
+    .id-avatar {
+      width:80px; height:80px; border-radius:50%; flex-shrink:0;
+      background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.75rem; font-weight:800; color:#fff;
+      border:3px solid rgba(20,184,166,.4);
+    }
+    .id-info { flex:1; }
+    .id-name { font-size:1.6rem; font-weight:800; }
+    .id-sub { font-size:.875rem; color:var(--text-muted); margin-top:3px; }
+    .id-badges { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+
+    /* Blood group highlight */
+    .blood-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 16px; border-radius:var(--rf);
+      background:rgba(244,63,94,.18); border:1.5px solid rgba(244,63,94,.4);
+      color:#fda4af; font-size:.9rem; font-weight:800; letter-spacing:.04em;
+    }
+
+    .id-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:0; padding:20px 24px; border-top:1px solid rgba(20,184,166,.15);
+      margin-top:18px;
+    }
+    .id-field { display:flex; flex-direction:column; gap:3px; padding:8px 0; }
+    .id-field:not(:last-child) { border-right:1px solid var(--border); padding-right:16px; margin-right:16px; }
+    .id-field .lbl { font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; color:var(--text-dim); font-weight:600; }
+    .id-field .val { font-size:.95rem; font-weight:600; color:var(--text-2); }
+
+    .id-emergency {
+      margin:0 24px 20px; padding:12px 16px;
+      background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.2);
+      border-radius:var(--r); font-size:.82rem; color:#fcd34d;
+    }
+
+    /* Section heads */
+    .sh { display:flex; align-items:center; gap:10px; margin:24px 0 14px; }
+    .sh h3 { font-size:1rem; font-weight:700; }
+    .sh hr { flex:1; border:none; border-top:1px solid var(--border); }
+
+    /* Active rx card */
+    .active-rx {
+      background:linear-gradient(140deg,rgba(20,184,166,.09),rgba(16,185,129,.05));
+      border:1px solid var(--border-accent);
+      border-radius:var(--rl); overflow:hidden;
+      box-shadow:0 0 30px rgba(20,184,166,.1); margin-bottom:8px;
+    }
+    .arx-top {
+      padding:16px 20px; display:flex; align-items:flex-start; justify-content:space-between;
+      border-bottom:1px solid rgba(20,184,166,.15); flex-wrap:wrap; gap:8px;
+    }
+    .arx-hospital { font-size:1rem; font-weight:700; }
+    .arx-location { font-size:.8rem; color:var(--text-muted); margin-top:2px; }
+    .arx-body { padding:16px 20px; }
+    .arx-meta { display:flex; flex-wrap:wrap; gap:8px 22px; margin-bottom:14px; }
+    .arx-m .ml { font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); font-weight:600; }
+    .arx-m .mv { font-size:.88rem; font-weight:600; color:var(--text-2); }
+    .disease-pill {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 14px; border-radius:var(--rf);
+      background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25);
+      color:#7dd3fc; font-size:.83rem; font-weight:600; margin-bottom:14px;
+    }
+    .med-lbl { font-size:.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:8px; }
+    .med-list { display:flex; flex-direction:column; gap:7px; }
+    .med-i {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 14px; background:rgba(255,255,255,.03);
+      border:1px solid var(--border); border-radius:var(--r);
+    }
+    .med-i .n { font-size:.875rem; font-weight:600; flex:1; }
+    .med-i .t { font-size:.75rem; color:var(--text-muted); }
+    .med-i .d { font-size:.7rem; font-weight:600; color:var(--teal-light); white-space:nowrap; }
+    .rx-note {
+      margin-top:12px; padding:10px 14px;
+      background:rgba(245,158,11,.06); border:1px solid rgba(245,158,11,.15);
+      border-radius:var(--r); font-size:.82rem; color:var(--text-2); line-height:1.5;
+    }
+    .rx-note strong { color:#fcd34d; }
+    .nv {
+      display:inline-flex; align-items:center; gap:6px;
+      margin-top:10px; padding:7px 13px;
+      background:rgba(20,184,166,.08); border:1px solid var(--border-accent);
+      border-radius:var(--r); font-size:.78rem; color:var(--teal-light); font-weight:500;
+    }
+
+    /* History */
+    .tl { display:flex; flex-direction:column; }
+    .tl-item { display:flex; gap:0; }
+    .tl-l { display:flex; flex-direction:column; align-items:center; width:38px; flex-shrink:0; }
+    .tl-dot { width:11px; height:11px; border-radius:50%; background:var(--surface-3); border:2.5px solid var(--text-dim); flex-shrink:0; margin-top:14px; }
+    .tl-line { flex:1; width:2px; background:var(--border); margin-top:4px; }
+    .tl-item:last-child .tl-line { display:none; }
+    .tl-c {
+      flex:1; margin-bottom:12px; margin-left:8px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--rl); padding:14px 16px;
+      transition:transform .2s,box-shadow .2s;
+    }
+    .tl-c:hover { transform:translateX(3px); box-shadow:var(--shadow); border-color:var(--border-2); }
+    .tl-h { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+    .tl-hosp { font-size:.95rem; font-weight:700; }
+    .tl-loc { font-size:.78rem; color:var(--text-muted); margin-top:1px; }
+    .tl-date { font-size:.75rem; color:var(--text-dim); white-space:nowrap; }
+    .tl-dis { margin:8px 0 7px; font-size:.83rem; font-weight:600; color:var(--sky); }
+    .tl-meds { display:flex; flex-wrap:wrap; gap:5px; }
+    .tl-pill {
+      padding:2px 9px; font-size:.7rem; font-weight:500;
+      background:rgba(255,255,255,.04); border:1px solid var(--border);
+      border-radius:var(--rf); color:var(--text-2);
+    }
+    .tl-note { margin-top:8px; font-size:.78rem; color:var(--text-muted); line-height:1.5; }
+
+    /* Footer */
+    .card-footer {
+      text-align:center; padding:28px 16px 0;
+      border-top:1px solid var(--border); margin-top:32px;
+      font-size:.78rem; color:var(--text-dim);
+    }
+    .card-footer .brand { color:var(--teal); font-weight:700; font-size:.85rem; }
+
+    /* Verified stamp */
+    .verified-strip {
+      background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.2);
+      border-radius:var(--r); padding:10px 16px; margin-bottom:20px;
+      display:flex; align-items:center; gap:10px; font-size:.82rem; color:#6ee7b7;
+      font-weight:500;
+    }
+
+    /* Not found */
+    .not-found {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height:60vh; gap:14px; text-align:center;
+    }
+    .not-found .nf-icon { font-size:3rem; }
+    .not-found h2 { font-size:1.2rem; font-weight:700; }
+    .not-found p { color:var(--text-muted); font-size:.9rem; }
+
+    @media(max-width:560px) {
+      .id-grid { grid-template-columns:1fr 1fr; }
+      .id-name { font-size:1.3rem; }
+      .arx-meta { gap:6px 14px; }
+    }
+    @media print {
+      .top-bar { background:#0d9488 !important; -webkit-print-color-adjust:exact; }
+      body { background:#fff; color:#1e293b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="top-bar">
+    <div class="logo"><span>🏥</span> MediTrack</div>
+    <span class="scan-notice">📷 Scanned via QR</span>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingScreen" style="display:flex;align-items:center;justify-content:center;height:60vh;flex-direction:column;gap:14px">
+    <div class="spinner" style="width:36px;height:36px;border-width:3px"></div>
+    <div style="color:var(--text-muted);font-size:.9rem">Loading patient record…</div>
+  </div>
+
+  <!-- Not found -->
+  <div id="notFound" style="display:none">
+    <div class="main">
+      <div class="not-found">
+        <div class="nf-icon">🔍</div>
+        <h2>Patient Record Not Found</h2>
+        <p>This QR code does not match any patient in our records.<br>Please ask the patient to generate a new QR from their MediTrack app.</p>
+        <a href="/" class="btn btn-ghost" style="margin-top:16px">Go to MediTrack</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Card -->
+  <div id="cardContent" style="display:none">
+    <div class="main">
+      <div class="verified-strip">
+        ✅ <span>Verified MediTrack Record · Last updated: <strong id="lastUpdated">—</strong></span>
+      </div>
+
+      <!-- ID Card -->
+      <div class="id-card">
+        <div class="id-header">
+          <div class="id-avatar" id="avatar">?</div>
+          <div class="id-info">
+            <div class="id-name" id="patName">—</div>
+            <div class="id-sub" id="patSub">—</div>
+            <div class="id-badges" id="patBadges"></div>
+          </div>
+        </div>
+        <div class="id-grid" id="idGrid"></div>
+        <div class="id-emergency" id="emergencyBox" style="display:none"></div>
+      </div>
+
+      <!-- Current Prescription -->
+      <div class="sh"><h3>🏥 Current Active Prescription</h3><hr></div>
+      <div id="currentRx"></div>
+
+      <!-- History -->
+      <div class="sh"><h3>📋 Previous Hospital Visits</h3><hr></div>
+      <div class="tl" id="historyList"></div>
+
+      <div class="card-footer">
+        This medical record is managed by <span class="brand">MediTrack</span><br>
+        Empowering migrant workers with portable health records · 2026
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobile = window.location.pathname.split('/').pop();
+
+    async function load() {
+      try {
+        const r = await fetch(`/api/public/${mobile}`);
+        if (!r.ok) { showNotFound(); return; }
+        const { patient: p, success } = await r.json();
+        if (!success || !p) { showNotFound(); return; }
+        render(p);
+      } catch(e) { showNotFound(); }
+    }
+
+    function showNotFound() {
+      document.getElementById('loadingScreen').style.display='none';
+      document.getElementById('notFound').style.display='block';
+    }
+
+    function render(p) {
+      document.getElementById('loadingScreen').style.display='none';
+      document.getElementById('cardContent').style.display='block';
+      document.title = `MediTrack — ${p.name}'s Health Card`;
+
+      const initials = p.name.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('avatar').textContent = initials;
+      document.getElementById('patName').textContent = p.name;
+      document.getElementById('patSub').textContent =
+        `${p.gender||'—'} · ${p.age ? p.age+' years old' : '—'} · +91 ${p.mobile}`;
+
+      // Badges
+      const b = document.getElementById('patBadges');
+      if (p.bloodGroup && p.bloodGroup !== 'Unknown') {
+        b.innerHTML += `<span class="blood-badge">🩸 ${p.bloodGroup}</span>`;
+      }
+      b.innerHTML += `<span class="badge badge-teal">✅ Verified</span>`;
+      const total = 1 + (p.history?.length||0);
+      b.innerHTML += `<span class="badge badge-gray">🏥 ${total} Visit${total>1?'s':''}</span>`;
+
+      // ID grid
+      const lastH = p.history?.length ? p.history[0] : null;
+      document.getElementById('idGrid').innerHTML = `
+        <div class="id-field"><span class="lbl">Blood Group</span><span class="val" style="color:#fda4af;font-size:1.1rem;font-weight:800">${p.bloodGroup||'—'}</span></div>
+        <div class="id-field"><span class="lbl">Age</span><span class="val">${p.age||'—'} yrs</span></div>
+        <div class="id-field"><span class="lbl">Gender</span><span class="val">${p.gender||'—'}</span></div>
+      `;
+
+      // Emergency contact
+      if (p.emergency) {
+        const eb = document.getElementById('emergencyBox');
+        eb.style.display='block';
+        eb.innerHTML = `🚨 <strong>Emergency Contact:</strong> ${p.emergency} &nbsp;·&nbsp; <strong>${p.emergencyPhone}</strong>`;
+      }
+
+      // Last updated
+      const dates = [p.currentVisit?.date, ...(p.history||[]).map(h=>h.date)].filter(Boolean).sort().reverse();
+      document.getElementById('lastUpdated').textContent = dates[0] ? formatDate(dates[0]) : 'Unknown';
+
+      // Current prescription
+      const rx = p.currentVisit;
+      if (!rx) {
+        document.getElementById('currentRx').innerHTML =
+          `<div style="text-align:center;padding:30px;color:var(--text-dim);font-size:.9rem">No active prescription on file.</div>`;
+      } else {
+        const meds = (rx.medicines||[]).map(m=>`
+          <div class="med-i">
+            <span>💊</span>
+            <div class="n">${m.name}</div>
+            <div class="t">${m.timing}</div>
+            <div class="d">${m.duration}</div>
+          </div>`).join('');
+        document.getElementById('currentRx').innerHTML = `
+          <div class="active-rx">
+            <div class="arx-top">
+              <div>
+                <div class="arx-hospital">${rx.hospital}</div>
+                <div class="arx-location">📍 ${rx.location}</div>
+              </div>
+              <span class="badge badge-emerald">● Active</span>
+            </div>
+            <div class="arx-body">
+              <div class="arx-meta">
+                <div class="arx-m"><div class="ml">Doctor</div><div class="mv">🧑‍⚕️ ${rx.doctor}</div></div>
+                <div class="arx-m"><div class="ml">Dept</div><div class="mv">${rx.department||'—'}</div></div>
+                <div class="arx-m"><div class="ml">Date</div><div class="mv">${formatDate(rx.date)}</div></div>
+                <div class="arx-m"><div class="ml">OP No.</div><div class="mv">${rx.opNumber||'—'}</div></div>
+              </div>
+              <div class="disease-pill">🦠 ${rx.disease}</div>
+              <div class="med-lbl">Prescribed Medicines</div>
+              <div class="med-list">${meds}</div>
+              ${rx.imageUrl ? `<div onclick="openLb('${rx.imageUrl}','${rx.hospital}')" style="margin-top:14px;cursor:pointer;border:1px solid rgba(20,184,166,.3);border-radius:12px;overflow:hidden;position:relative"><img src="${rx.imageUrl}" style="width:100%;max-height:230px;object-fit:cover;display:block"><div style="position:absolute;bottom:0;left:0;right:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:.78rem;font-weight:600;color:#fff">📷 Tap to view full prescription image</div></div>` : ''}
+              ${rx.notes ? `<div class="rx-note"><strong>📝 Notes:</strong> ${rx.notes}</div>` : ''}
+              ${rx.nextVisit ? `<div class="nv">📅 Next Follow-up: <strong>${formatDate(rx.nextVisit)}</strong></div>` : ''}
+            </div>
+          </div>`;
+      }
+
+      // History
+      const hist = (p.history||[]).sort((a,b)=>new Date(b.date)-new Date(a.date));
+      if (!hist.length) {
+        document.getElementById('historyList').innerHTML =
+          `<div style="text-align:center;padding:24px;color:var(--text-dim);font-size:.85rem">No previous hospital visits on record.</div>`;
+      } else {
+        document.getElementById('historyList').innerHTML = hist.map(h=>`
+          <div class="tl-item">
+            <div class="tl-l">
+              <div class="tl-dot"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-c">
+              <div class="tl-h">
+                <div>
+                  <div class="tl-hosp">${h.hospital}</div>
+                  <div class="tl-loc">📍 ${h.location} &nbsp;·&nbsp; ${h.department||''}</div>
+                </div>
+                <div class="tl-date">🗓 ${formatDate(h.date)}</div>
+              </div>
+              <div class="tl-dis">🦠 ${h.disease}</div>
+              <div class="tl-meds">
+                ${(h.medicines||[]).map(m=>`<span class="tl-pill">💊 ${m.name}</span>`).join('')}
+              </div>
+              ${h.notes ? `<div class="tl-note">📝 ${h.notes}</div>` : ''}
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function formatDate(d) {
+      if (!d) return '—';
+      return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    }
+
+    load();
+
+    function openLb(src, caption) {
+      document.getElementById('lbImg').src = src;
+      document.getElementById('lbCap').textContent = caption || '';
+      document.getElementById('lb').style.display='flex';
+      document.body.style.overflow='hidden';
+    }
+    function closeLb() {
+      document.getElementById('lb').style.display='none';
+      document.body.style.overflow='';
+    }
+  </script>
+
+  <!-- Lightbox -->
+  <div id="lb" onclick="if(event.target===this)closeLb()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);align-items:center;justify-content:center;flex-direction:column;padding:16px">
+    <button onclick="closeLb()" style="position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:1.1rem;cursor:pointer">✕</button>
+    <img id="lbImg" style="max-width:100%;max-height:85vh;border-radius:12px;object-fit:contain">
+    <div id="lbCap" style="margin-top:10px;font-size:.8rem;color:rgba(255,255,255,.5)"></div>
+  </div>
+
+</body>
+</html>

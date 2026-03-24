@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Login</title>
+  <meta name="description" content="Access your medical records securely from anywhere. Built for migrant workers.">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .page { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; position:relative; z-index:1; }
+    .box { width:100%; max-width:420px; animation:fadeUp .6s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+    .logo { display:flex; align-items:center; gap:14px; margin-bottom:32px; }
+    .logo-icon {
+      width:54px; height:54px; border-radius:15px;
+      background:linear-gradient(135deg,var(--teal),var(--emerald));
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; box-shadow:0 8px 24px rgba(20,184,166,.4);
+      flex-shrink:0;
+    }
+    .logo h1 {
+      font-size:1.6rem; font-weight:800;
+      background:linear-gradient(135deg,#fff,var(--teal-light));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .logo p { font-size:.8rem; color:var(--text-muted); margin-top:-2px; }
+
+    .login-card {
+      background:rgba(19,31,53,0.85);
+      border:1px solid var(--border); border-radius:var(--rxl);
+      padding:36px; backdrop-filter:blur(20px);
+      box-shadow:var(--shadow),var(--glow);
+    }
+    .login-card h2 { font-size:1.4rem; font-weight:700; margin-bottom:6px; }
+    .login-card .sub { color:var(--text-muted); font-size:.9375rem; margin-bottom:28px; }
+
+    .phone-wrap {
+      display:flex; background:var(--surface-2);
+      border:1.5px solid var(--border); border-radius:var(--r);
+      overflow:hidden; transition:border-color .2s,box-shadow .2s;
+    }
+    .phone-wrap:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(20,184,166,.12); }
+    .country-prefix {
+      display:flex; align-items:center; gap:7px;
+      padding:13px 14px; border-right:1.5px solid var(--border);
+      color:var(--text); font-size:.9375rem; font-weight:500; white-space:nowrap;
+    }
+    .phone-input {
+      flex:1; padding:13px 14px; background:transparent; border:none;
+      color:var(--text); font-family:inherit; font-size:1rem;
+      outline:none; letter-spacing:.04em;
+    }
+    .phone-input::placeholder { color:var(--text-dim); }
+
+    .err { color:#fda4af; font-size:.82rem; margin-top:6px; display:none; }
+
+    .features {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:8px; margin-top:24px;
+    }
+    .feat {
+      display:flex; flex-direction:column; align-items:center; gap:5px;
+      padding:13px 6px; background:rgba(255,255,255,.02);
+      border:1px solid var(--border); border-radius:var(--r); text-align:center;
+    }
+    .feat .fi { font-size:1.3rem; }
+    .feat .fl { font-size:.7rem; font-weight:500; color:var(--text-muted); line-height:1.3; }
+
+    .demo-box {
+      margin-top:20px; padding:13px 16px;
+      background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.2);
+      border-radius:var(--r); font-size:.8rem; color:#fcd34d; line-height:1.6;
+    }
+    .demo-box strong { color:var(--amber); }
+
+    .footer { text-align:center; margin-top:20px; font-size:.78rem; color:var(--text-dim); }
+
+    /* Floating bg icons */
+    .bg-icons { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .bi { position:absolute; font-size:2rem; opacity:.035; animation:fl 22s ease-in-out infinite; }
+    @keyframes fl {
+      0%,100%{transform:translateY(0) rotate(0)}
+      40%{transform:translateY(-18px) rotate(4deg)}
+      70%{transform:translateY(10px) rotate(-3deg)}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="bg-icons">
+    <span class="bi" style="top:8%;left:4%;animation-delay:0s">🏥</span>
+    <span class="bi" style="top:22%;right:6%;animation-delay:-5s;font-size:1.5rem">💊</span>
+    <span class="bi" style="top:55%;left:2%;animation-delay:-9s;font-size:1.75rem">🩺</span>
+    <span class="bi" style="top:72%;right:4%;animation-delay:-3s">❤️</span>
+    <span class="bi" style="top:85%;left:14%;animation-delay:-7s;font-size:1.25rem">🧬</span>
+    <span class="bi" style="top:38%;right:2%;animation-delay:-12s;font-size:1.5rem">💉</span>
+  </div>
+
+  <div class="page">
+    <div class="box">
+      <div class="logo">
+        <div class="logo-icon">🏥</div>
+        <div>
+          <h1>MediTrack</h1>
+          <p>Your Health Records, Everywhere</p>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <h2>Welcome Back</h2>
+        <p class="sub">Enter your mobile number to access your records</p>
+
+        <div class="input-group">
+          <label class="input-label" for="mobileInput">Mobile Number</label>
+          <div class="phone-wrap">
+            <div class="country-prefix">🇮🇳 +91</div>
+            <input type="tel" id="mobileInput" class="phone-input"
+              placeholder="Enter 10-digit number" maxlength="10" autocomplete="tel">
+          </div>
+          <span class="err" id="errMsg">Please enter a valid 10-digit mobile number.</span>
+        </div>
+
+        <button class="btn btn-primary btn-full mt-4" id="sendBtn" onclick="sendOTP()">
+          Send OTP
+        </button>
+
+        <div class="features">
+          <div class="feat"><span class="fi">🔒</span><span class="fl">Secure & Private</span></div>
+          <div class="feat"><span class="fi">📍</span><span class="fl">Access Anywhere</span></div>
+          <div class="feat"><span class="fi">📋</span><span class="fl">Full History</span></div>
+        </div>
+
+        <div class="demo-box">
+          <strong>🧪 Demo Mode</strong> — Try: <strong>9876543210</strong> or <strong>8888888888</strong><br>
+          Your OTP will appear on the next screen automatically.
+        </div>
+      </div>
+
+      <p class="footer">For migrant workers · MediTrack © 2026</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const inp = document.getElementById('mobileInput');
+    const err = document.getElementById('errMsg');
+    const btn = document.getElementById('sendBtn');
+
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g,''); err.style.display='none'; });
+    inp.addEventListener('keydown', e => { if(e.key==='Enter') sendOTP(); });
+
+    async function sendOTP() {
+      const mobile = inp.value.trim();
+      if(!/^\d{10}$/.test(mobile)) { err.style.display='block'; inp.focus(); return; }
+      btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Sending…';
+      try {
+        const r = await fetch('/api/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mobile})});
+        const d = await r.json();
+        if(d.success) {
+          sessionStorage.setItem('mobile', mobile);
+          sessionStorage.setItem('demoOTP', d.demoOTP);
+          toast('OTP sent!','success');
+          setTimeout(() => window.location.href='/otp', 700);
+        } else {
+          toast(d.message,'error');
+          btn.disabled=false; btn.innerHTML='Send OTP';
+        }
+      } catch(e) {
+        toast('Connection error. Try again.','error');
+        btn.disabled=false; btn.innerHTML='Send OTP';
+      }
+    }
+
+    function toast(msg, type='') {
+      const t = document.getElementById('toast');
+      t.textContent=msg; t.className=`toast ${type} show`;
+      setTimeout(()=>t.className='toast',3000);
+    }
+  </script>
+</body>
+</html>
